@@ -8,10 +8,10 @@
  * - Protected API routes with scope requirements
  */
 
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
-const crypto = require("crypto");
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const crypto = require('crypto');
 const { 
   auth, 
   grantScopes, 
@@ -21,13 +21,13 @@ const {
   verifyAccessToken,
   revokeAccessToken,
   db
-} = require("./auth-extended");
+} = require('./auth-extended');
 const { 
   getAllScopes, 
   getScopeDetails, 
   filterValidScopes,
   SCOPES 
-} = require("./scopes");
+} = require('./scopes');
 const {
   requireAuth,
   requireScope,
@@ -35,7 +35,7 @@ const {
   requireAllScopes,
   logApiRequest,
   authErrorHandler
-} = require("./middleware");
+} = require('./middleware');
 
 const app = express();
 const PORT = process.env.GATEWAY_PORT || 3001;
@@ -111,7 +111,7 @@ app.use(logApiRequest);
  * GET /api/scopes
  * Get all available scopes
  */
-app.get("/api/scopes", (req, res) => {
+app.get('/api/scopes', (req, res) => {
   // Group scopes by category for frontend display
   const scopesByCategory = {};
   
@@ -136,7 +136,7 @@ app.get("/api/scopes", (req, res) => {
  * GET /api/scopes/:scope
  * Get details for a specific scope
  */
-app.get("/api/scopes/:scope", (req, res) => {
+app.get('/api/scopes/:scope', (req, res) => {
   const { scope } = req.params;
   const details = getScopeDetails(scope);
 
@@ -157,7 +157,7 @@ app.get("/api/scopes/:scope", (req, res) => {
  * GET /api/user/scopes
  * Get current user's granted scopes
  */
-app.get("/api/user/scopes", requireAuth, (req, res) => {
+app.get('/api/user/scopes', requireAuth, (req, res) => {
   const scopes = getUserScopes(req.user.id);
   
   res.json({
@@ -171,7 +171,7 @@ app.get("/api/user/scopes", requireAuth, (req, res) => {
  * POST /api/user/scopes/grant
  * Grant scopes to current user (for testing/admin)
  */
-app.post("/api/user/scopes/grant", requireAuth, (req, res) => {
+app.post('/api/user/scopes/grant', requireAuth, (req, res) => {
   const { scopes } = req.body;
 
   if (!scopes || !Array.isArray(scopes)) {
@@ -194,7 +194,7 @@ app.post("/api/user/scopes/grant", requireAuth, (req, res) => {
  * POST /api/user/scopes/revoke
  * Revoke scopes from current user
  */
-app.post("/api/user/scopes/revoke", requireAuth, (req, res) => {
+app.post('/api/user/scopes/revoke', requireAuth, (req, res) => {
   const { scopes } = req.body;
 
   if (!scopes || !Array.isArray(scopes)) {
@@ -221,7 +221,7 @@ app.post("/api/user/scopes/revoke", requireAuth, (req, res) => {
  * Generate JWT token for current authenticated user
  * Used by dev dashboard to create tokens for testing
  */
-app.post("/api/user/token", requireAuth, (req, res) => {
+app.post('/api/user/token', requireAuth, (req, res) => {
   const { scopes: requestedScopes, clientId } = req.body;
   
   // Get user's granted scopes
@@ -268,7 +268,7 @@ app.post("/api/user/token", requireAuth, (req, res) => {
  * GET /api/user/tokens
  * Get all active tokens for current user
  */
-app.get("/api/user/tokens", requireAuth, (req, res) => {
+app.get('/api/user/tokens', requireAuth, (req, res) => {
   try {
     const tokens = db.prepare(`
       SELECT
@@ -312,7 +312,7 @@ app.get("/api/user/tokens", requireAuth, (req, res) => {
  * GET /api/oauth/authorize
  * Authorization endpoint - request user consent for scopes
  */
-app.get("/api/oauth/authorize", async (req, res) => {
+app.get('/api/oauth/authorize', async (req, res) => {
   const { 
     response_type, 
     scope, 
@@ -377,7 +377,7 @@ app.get("/api/oauth/authorize", async (req, res) => {
  * POST /api/oauth/consent
  * User grants consent for requested scopes
  */
-app.post("/api/oauth/consent", requireAuth, (req, res) => {
+app.post('/api/oauth/consent', requireAuth, (req, res) => {
   const {
     client_id,
     redirect_uri,
@@ -449,7 +449,7 @@ app.post("/api/oauth/consent", requireAuth, (req, res) => {
  * POST /api/oauth/token
  * Exchange authorization code for access token
  */
-app.post("/api/oauth/token", (req, res) => {
+app.post('/api/oauth/token', (req, res) => {
   const {
     grant_type,
     code,
@@ -522,7 +522,7 @@ app.post("/api/oauth/token", (req, res) => {
  * POST /api/oauth/revoke
  * Revoke an access token
  */
-app.post("/api/oauth/revoke", (req, res) => {
+app.post('/api/oauth/revoke', (req, res) => {
   const { token } = req.body;
 
   if (!token) {
@@ -547,7 +547,7 @@ app.post("/api/oauth/revoke", (req, res) => {
  * GET /api/profile
  * Get user profile (requires read:profile scope)
  */
-app.get("/api/profile", requireAuth, requireScope('read:profile'), (req, res) => {
+app.get('/api/profile', requireAuth, requireScope('read:profile'), (req, res) => {
   // Get user from database
   const user = db.prepare('SELECT id, email, name, createdAt FROM user WHERE id = ?')
     .get(req.user.id);
@@ -569,7 +569,7 @@ app.get("/api/profile", requireAuth, requireScope('read:profile'), (req, res) =>
  * PUT /api/profile
  * Update user profile (requires write:profile scope)
  */
-app.put("/api/profile", requireAuth, requireScope('write:profile'), (req, res) => {
+app.put('/api/profile', requireAuth, requireScope('write:profile'), (req, res) => {
   const { name } = req.body;
 
   if (!name) {
@@ -592,7 +592,7 @@ app.put("/api/profile", requireAuth, requireScope('write:profile'), (req, res) =
  * GET /api/photos
  * List user's photos (requires read:photos scope)
  */
-app.get("/api/photos", requireAuth, requireScope('read:photos'), (req, res) => {
+app.get('/api/photos', requireAuth, requireScope('read:photos'), (req, res) => {
   res.json({
     message: 'Photos endpoint',
     photos: [
@@ -607,7 +607,7 @@ app.get("/api/photos", requireAuth, requireScope('read:photos'), (req, res) => {
  * POST /api/photos
  * Upload a photo (requires create:photos scope)
  */
-app.post("/api/photos", requireAuth, requireScope('create:photos'), (req, res) => {
+app.post('/api/photos', requireAuth, requireScope('create:photos'), (req, res) => {
   const { title, url } = req.body;
 
   res.json({
@@ -621,7 +621,7 @@ app.post("/api/photos", requireAuth, requireScope('create:photos'), (req, res) =
  * DELETE /api/photos/:id
  * Delete a photo (requires delete:photos scope)
  */
-app.delete("/api/photos/:id", requireAuth, requireScope('delete:photos'), (req, res) => {
+app.delete('/api/photos/:id', requireAuth, requireScope('delete:photos'), (req, res) => {
   const { id } = req.params;
 
   res.json({
@@ -638,7 +638,7 @@ app.delete("/api/photos/:id", requireAuth, requireScope('delete:photos'), (req, 
 /**
  * Get all documents (requires read:documents scope)
  */
-app.get("/api/documents", requireAuth, requireScope('read:documents'), (req, res) => {
+app.get('/api/documents', requireAuth, requireScope('read:documents'), (req, res) => {
   res.json({
     documents: [
       {
@@ -671,7 +671,7 @@ app.get("/api/documents", requireAuth, requireScope('read:documents'), (req, res
 /**
  * Create a new document (requires create:documents scope)
  */
-app.post("/api/documents", requireAuth, requireScope('create:documents'), (req, res) => {
+app.post('/api/documents', requireAuth, requireScope('create:documents'), (req, res) => {
   const { title, content } = req.body;
 
   if (!title || !content) {
@@ -697,7 +697,7 @@ app.post("/api/documents", requireAuth, requireScope('create:documents'), (req, 
 /**
  * Update a document (requires update:documents scope)
  */
-app.put("/api/documents/:id", requireAuth, requireScope('update:documents'), (req, res) => {
+app.put('/api/documents/:id', requireAuth, requireScope('update:documents'), (req, res) => {
   const { id } = req.params;
   const { title, content } = req.body;
 
@@ -716,7 +716,7 @@ app.put("/api/documents/:id", requireAuth, requireScope('update:documents'), (re
 /**
  * Delete a document (requires delete:documents scope)
  */
-app.delete("/api/documents/:id", requireAuth, requireScope('delete:documents'), (req, res) => {
+app.delete('/api/documents/:id', requireAuth, requireScope('delete:documents'), (req, res) => {
   const { id } = req.params;
 
   res.json({
@@ -733,7 +733,7 @@ app.delete("/api/documents/:id", requireAuth, requireScope('delete:documents'), 
 /**
  * Get all users (requires admin:users scope)
  */
-app.get("/api/admin/users", requireAuth, requireScope('admin:users'), (req, res) => {
+app.get('/api/admin/users', requireAuth, requireScope('admin:users'), (req, res) => {
   res.json({
     users: [
       {
@@ -769,7 +769,7 @@ app.get("/api/admin/users", requireAuth, requireScope('admin:users'), (req, res)
 /**
  * Get system statistics (requires admin:system scope)
  */
-app.get("/api/admin/system", requireAuth, requireScope('admin:system'), (req, res) => {
+app.get('/api/admin/system', requireAuth, requireScope('admin:system'), (req, res) => {
   res.json({
     system: {
       uptime: process.uptime(),
@@ -798,7 +798,7 @@ app.get("/api/admin/system", requireAuth, requireScope('admin:system'), (req, re
 // HEALTH CHECK
 // ============================================================================
 
-app.get("/health", (req, res) => {
+app.get('/health', (req, res) => {
   res.json({
     status: 'healthy',
     service: 'API Gateway',
@@ -821,16 +821,16 @@ app.use((req, res) => {
 // Start server
 app.listen(PORT, () => {
   console.log(`🚪 API Gateway running on http://localhost:${PORT}`);
-  console.log(`📋 Available endpoints:`);
-  console.log(`   - GET  /api/scopes - List all available scopes`);
-  console.log(`   - GET  /api/user/scopes - Get user's scopes`);
-  console.log(`   - POST /api/user/scopes/grant - Grant scopes`);
-  console.log(`   - GET  /api/oauth/authorize - Start OAuth flow`);
-  console.log(`   - POST /api/oauth/consent - Grant consent`);
-  console.log(`   - POST /api/oauth/token - Get access token`);
-  console.log(`   - GET  /api/profile - Protected profile endpoint`);
-  console.log(`   - GET  /api/photos - Protected photos endpoint`);
-  console.log(`🔐 All protected endpoints require Bearer token authentication`);
+  console.log('📋 Available endpoints:');
+  console.log('   - GET  /api/scopes - List all available scopes');
+  console.log('   - GET  /api/user/scopes - Get user\'s scopes');
+  console.log('   - POST /api/user/scopes/grant - Grant scopes');
+  console.log('   - GET  /api/oauth/authorize - Start OAuth flow');
+  console.log('   - POST /api/oauth/consent - Grant consent');
+  console.log('   - POST /api/oauth/token - Get access token');
+  console.log('   - GET  /api/profile - Protected profile endpoint');
+  console.log('   - GET  /api/photos - Protected photos endpoint');
+  console.log('🔐 All protected endpoints require Bearer token authentication');
 });
 
 module.exports = app;

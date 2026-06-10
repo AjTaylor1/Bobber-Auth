@@ -10,20 +10,20 @@
  * - Secure random generation
  */
 
-const { betterAuth } = require("better-auth");
-const Database = require("better-sqlite3");
-const jwt = require("jsonwebtoken");
-const crypto = require("crypto");
-const { filterValidScopes } = require("./scopes");
+const { betterAuth } = require('better-auth');
+const Database = require('better-sqlite3');
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const { filterValidScopes } = require('./scopes');
 const { 
   encrypt, 
   decrypt, 
   hash, 
   generateSecureRandom,
   logSecurityEvent 
-} = require("./security");
+} = require('./security');
 
-const db = new Database("./auth.db");
+const db = new Database('./auth.db');
 
 // Enable WAL mode for better concurrency
 db.pragma('journal_mode = WAL');
@@ -143,7 +143,7 @@ const auth = betterAuth({
     requireSpecialCharacters: true,
   },
   secret: SECRET,
-  baseURL: process.env.BASE_URL || "http://localhost:3000",
+  baseURL: process.env.BASE_URL || 'http://localhost:3000',
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // 1 day
@@ -152,7 +152,7 @@ const auth = betterAuth({
     crossSubDomainCookies: {
       enabled: false,
     },
-    useSecureCookies: process.env.NODE_ENV === "production",
+    useSecureCookies: process.env.NODE_ENV === 'production',
   },
 });
 
@@ -243,8 +243,8 @@ function generateAccessToken(userId, scopes, clientId = null, metadata = {}) {
   const payload = {
     sub: userId,
     jti,
-    aud: process.env.BASE_URL || "http://localhost:3000",
-    iss: process.env.BASE_URL || "http://localhost:3000",
+    aud: process.env.BASE_URL || 'http://localhost:3000',
+    iss: process.env.BASE_URL || 'http://localhost:3000',
     iat: now,
     exp: now + expiresIn,
     scope: scopes.join(' '),

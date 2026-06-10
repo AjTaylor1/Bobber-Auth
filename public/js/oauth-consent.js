@@ -4,28 +4,28 @@
  */
 
 class OAuthConsentModal {
-    constructor() {
-        this.modal = null;
-        this.onApprove = null;
-        this.onDeny = null;
-        this.selectedScopes = new Set();
-    }
+  constructor() {
+    this.modal = null;
+    this.onApprove = null;
+    this.onDeny = null;
+    this.selectedScopes = new Set();
+  }
 
-    /**
+  /**
      * Show the consent modal with requested scopes
      * @param {Object} authRequest - The authorization request details
      * @param {Function} onApprove - Callback when user approves
      * @param {Function} onDeny - Callback when user denies
      */
-    show(authRequest, onApprove, onDeny) {
-        this.onApprove = onApprove;
-        this.onDeny = onDeny;
-        this.selectedScopes = new Set(authRequest.requested_scopes || []);
+  show(authRequest, onApprove, onDeny) {
+    this.onApprove = onApprove;
+    this.onDeny = onDeny;
+    this.selectedScopes = new Set(authRequest.requested_scopes || []);
         
-        // Create modal HTML
-        this.modal = document.createElement('div');
-        this.modal.className = 'oauth-consent-overlay';
-        this.modal.innerHTML = `
+    // Create modal HTML
+    this.modal = document.createElement('div');
+    this.modal.className = 'oauth-consent-overlay';
+    this.modal.innerHTML = `
             <div class="oauth-consent-modal">
                 <div class="consent-header">
                     <h2>🔐 Authorization Request</h2>
@@ -58,38 +58,38 @@ class OAuthConsentModal {
             </div>
         `;
 
-        document.body.appendChild(this.modal);
-        this.attachEventListeners();
+    document.body.appendChild(this.modal);
+    this.attachEventListeners();
         
-        // Animate in
-        requestAnimationFrame(() => {
-            this.modal.classList.add('active');
-        });
-    }
+    // Animate in
+    requestAnimationFrame(() => {
+      this.modal.classList.add('active');
+    });
+  }
 
-    /**
+  /**
      * Render scopes grouped by category
      */
-    renderScopesByCategory(scopes) {
-        const categories = {
-            profile: { icon: '👤', name: 'Profile', scopes: [] },
-            photos: { icon: '📸', name: 'Photos', scopes: [] },
-            documents: { icon: '📄', name: 'Documents', scopes: [] },
-            admin: { icon: '⚙️', name: 'Admin', scopes: [] }
-        };
+  renderScopesByCategory(scopes) {
+    const categories = {
+      profile: { icon: '👤', name: 'Profile', scopes: [] },
+      photos: { icon: '📸', name: 'Photos', scopes: [] },
+      documents: { icon: '📄', name: 'Documents', scopes: [] },
+      admin: { icon: '⚙️', name: 'Admin', scopes: [] }
+    };
 
-        // Group scopes by category
-        scopes.forEach(scope => {
-            const category = scope.split(':')[1] || scope.split(':')[0];
-            const categoryKey = ['profile', 'photos', 'documents'].includes(category) ? category : 'admin';
-            if (categories[categoryKey]) {
-                categories[categoryKey].scopes.push(scope);
-            }
-        });
+    // Group scopes by category
+    scopes.forEach(scope => {
+      const category = scope.split(':')[1] || scope.split(':')[0];
+      const categoryKey = ['profile', 'photos', 'documents'].includes(category) ? category : 'admin';
+      if (categories[categoryKey]) {
+        categories[categoryKey].scopes.push(scope);
+      }
+    });
 
-        return Object.entries(categories)
-            .filter(([_, cat]) => cat.scopes.length > 0)
-            .map(([key, cat]) => `
+    return Object.entries(categories)
+      .filter(([_, cat]) => cat.scopes.length > 0)
+      .map(([key, cat]) => `
                 <div class="scope-category">
                     <div class="category-header">
                         <span class="category-icon">${cat.icon}</span>
@@ -101,32 +101,32 @@ class OAuthConsentModal {
                     </div>
                 </div>
             `).join('');
-    }
+  }
 
-    /**
+  /**
      * Render individual scope item
      */
-    renderScopeItem(scope) {
-        const descriptions = {
-            'read:profile': 'View your profile information',
-            'write:profile': 'Update your profile',
-            'delete:profile': 'Delete your profile',
-            'read:photos': 'View your photos',
-            'create:photos': 'Upload new photos',
-            'update:photos': 'Edit your photos',
-            'delete:photos': 'Delete your photos',
-            'read:documents': 'View your documents',
-            'create:documents': 'Create new documents',
-            'update:documents': 'Edit your documents',
-            'delete:documents': 'Delete your documents',
-            'admin:users': 'Manage user accounts',
-            'admin:system': 'Access system settings'
-        };
+  renderScopeItem(scope) {
+    const descriptions = {
+      'read:profile': 'View your profile information',
+      'write:profile': 'Update your profile',
+      'delete:profile': 'Delete your profile',
+      'read:photos': 'View your photos',
+      'create:photos': 'Upload new photos',
+      'update:photos': 'Edit your photos',
+      'delete:photos': 'Delete your photos',
+      'read:documents': 'View your documents',
+      'create:documents': 'Create new documents',
+      'update:documents': 'Edit your documents',
+      'delete:documents': 'Delete your documents',
+      'admin:users': 'Manage user accounts',
+      'admin:system': 'Access system settings'
+    };
 
-        const isChecked = this.selectedScopes.has(scope);
-        const description = descriptions[scope] || scope;
+    const isChecked = this.selectedScopes.has(scope);
+    const description = descriptions[scope] || scope;
 
-        return `
+    return `
             <label class="scope-item">
                 <input type="checkbox" 
                        class="scope-checkbox" 
@@ -138,71 +138,71 @@ class OAuthConsentModal {
                 </div>
             </label>
         `;
-    }
+  }
 
-    /**
+  /**
      * Attach event listeners
      */
-    attachEventListeners() {
-        // Checkbox changes
-        this.modal.querySelectorAll('.scope-checkbox').forEach(checkbox => {
-            checkbox.addEventListener('change', (e) => {
-                const scope = e.target.dataset.scope;
-                if (e.target.checked) {
-                    this.selectedScopes.add(scope);
-                } else {
-                    this.selectedScopes.delete(scope);
-                }
-            });
-        });
+  attachEventListeners() {
+    // Checkbox changes
+    this.modal.querySelectorAll('.scope-checkbox').forEach(checkbox => {
+      checkbox.addEventListener('change', (e) => {
+        const scope = e.target.dataset.scope;
+        if (e.target.checked) {
+          this.selectedScopes.add(scope);
+        } else {
+          this.selectedScopes.delete(scope);
+        }
+      });
+    });
 
-        // Approve button
-        const approveBtn = this.modal.querySelector('#consent-approve');
-        approveBtn.addEventListener('click', () => {
-            if (this.selectedScopes.size === 0) {
-                alert('Please select at least one permission to authorize');
-                return;
-            }
-            this.close();
-            if (this.onApprove) {
-                this.onApprove(Array.from(this.selectedScopes));
-            }
-        });
+    // Approve button
+    const approveBtn = this.modal.querySelector('#consent-approve');
+    approveBtn.addEventListener('click', () => {
+      if (this.selectedScopes.size === 0) {
+        alert('Please select at least one permission to authorize');
+        return;
+      }
+      this.close();
+      if (this.onApprove) {
+        this.onApprove(Array.from(this.selectedScopes));
+      }
+    });
 
-        // Deny button
-        const denyBtn = this.modal.querySelector('#consent-deny');
-        denyBtn.addEventListener('click', () => {
-            this.close();
-            if (this.onDeny) {
-                this.onDeny();
-            }
-        });
+    // Deny button
+    const denyBtn = this.modal.querySelector('#consent-deny');
+    denyBtn.addEventListener('click', () => {
+      this.close();
+      if (this.onDeny) {
+        this.onDeny();
+      }
+    });
 
-        // Close on overlay click
-        this.modal.addEventListener('click', (e) => {
-            if (e.target === this.modal) {
-                this.close();
-                if (this.onDeny) {
-                    this.onDeny();
-                }
-            }
-        });
-    }
+    // Close on overlay click
+    this.modal.addEventListener('click', (e) => {
+      if (e.target === this.modal) {
+        this.close();
+        if (this.onDeny) {
+          this.onDeny();
+        }
+      }
+    });
+  }
 
-    /**
+  /**
      * Close and remove the modal
      */
-    close() {
-        if (this.modal) {
-            this.modal.classList.remove('active');
-            setTimeout(() => {
-                if (this.modal && this.modal.parentNode) {
-                    this.modal.parentNode.removeChild(this.modal);
-                }
-                this.modal = null;
-            }, 300);
+  close() {
+    if (this.modal) {
+      this.modal.classList.remove('active');
+      setTimeout(() => {
+        if (this.modal && this.modal.parentNode) {
+          this.modal.parentNode.removeChild(this.modal);
         }
+        this.modal = null;
+      }, 300);
     }
+  }
 }
 
 // Export for use in other scripts

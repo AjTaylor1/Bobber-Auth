@@ -1,10 +1,10 @@
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
-const path = require("path");
-const compression = require("compression");
-const http = require("http");
-const auth = require("./auth");
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const compression = require('compression');
+const http = require('http');
+const auth = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,7 +14,7 @@ app.use(compression());
 
 // CORS configuration
 app.use(cors({
-  origin: process.env.ALLOWED_ORIGINS?.split(",") || "*",
+  origin: process.env.ALLOWED_ORIGINS?.split(',') || '*',
   credentials: true,
 }));
 
@@ -23,14 +23,14 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Static file serving with caching
-app.use(express.static(path.join(__dirname, "public"), {
+app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0,
   etag: true,
   lastModified: true
 }));
 
 // Proxy Gateway API requests to port 3001
-app.use("/api/gateway", (req, res) => {
+app.use('/api/gateway', (req, res) => {
   const gatewayPort = process.env.GATEWAY_PORT || 3001;
   
   // req.url will be the path after /api/gateway (e.g., /scopes, /user/token)
@@ -62,7 +62,7 @@ app.use("/api/gateway", (req, res) => {
   });
   
   proxyReq.on('error', (error) => {
-    console.error("Gateway proxy error:", error);
+    console.error('Gateway proxy error:', error);
     res.status(500).json({ error: 'Gateway API unavailable' });
   });
   
@@ -75,7 +75,7 @@ app.use("/api/gateway", (req, res) => {
 });
 
 // Auth API endpoint with improved error handling
-app.use("/api/auth", async (req, res) => {
+app.use('/api/auth', async (req, res) => {
   try {
     const request = toWebRequest(req);
     const response = await auth.handler(request);
@@ -92,7 +92,7 @@ app.use("/api/auth", async (req, res) => {
     const body = await response.text();
     res.send(body);
   } catch (error) {
-    console.error("Auth error:", {
+    console.error('Auth error:', {
       message: error.message,
       stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
       path: req.path,
@@ -128,13 +128,13 @@ function toWebRequest(req) {
   });
 }
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Global error handler with detailed logging
 app.use((err, req, res, next) => {
-  console.error("Global error handler:", {
+  console.error('Global error handler:', {
     message: err.message,
     stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
     path: req.path,

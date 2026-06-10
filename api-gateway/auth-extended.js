@@ -7,12 +7,12 @@
  * - Permission storage in database
  */
 
-const { betterAuth } = require("better-auth");
-const Database = require("better-sqlite3");
-const jwt = require("jsonwebtoken");
-const { filterValidScopes } = require("./scopes");
+const { betterAuth } = require('better-auth');
+const Database = require('better-sqlite3');
+const jwt = require('jsonwebtoken');
+const { filterValidScopes } = require('./scopes');
 
-const db = new Database("./auth.db");
+const db = new Database('./auth.db');
 
 // Extend database schema with scope tables
 db.exec(`
@@ -88,8 +88,8 @@ const auth = betterAuth({
     requireNumbers: true,
     requireSpecialCharacters: true,
   },
-  secret: process.env.BETTER_AUTH_SECRET || "your-secret-key-change-in-production-min-32-chars-long",
-  baseURL: process.env.BASE_URL || "http://localhost:3000",
+  secret: process.env.BETTER_AUTH_SECRET || 'your-secret-key-change-in-production-min-32-chars-long',
+  baseURL: process.env.BASE_URL || 'http://localhost:3000',
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // 1 day
@@ -98,7 +98,7 @@ const auth = betterAuth({
     crossSubDomainCookies: {
       enabled: false,
     },
-    useSecureCookies: process.env.NODE_ENV === "production",
+    useSecureCookies: process.env.NODE_ENV === 'production',
   },
 });
 
@@ -151,14 +151,14 @@ function getUserScopes(userId) {
  * Generate JWT access token with scopes
  */
 function generateAccessToken(userId, scopes, clientId = null) {
-  const secret = process.env.BETTER_AUTH_SECRET || "your-secret-key-change-in-production-min-32-chars-long";
+  const secret = process.env.BETTER_AUTH_SECRET || 'your-secret-key-change-in-production-min-32-chars-long';
   const expiresIn = 60 * 60; // 1 hour
   const now = Math.floor(Date.now() / 1000);
   
   const payload = {
     sub: userId,
-    aud: process.env.BASE_URL || "http://localhost:3000",
-    iss: process.env.BASE_URL || "http://localhost:3000",
+    aud: process.env.BASE_URL || 'http://localhost:3000',
+    iss: process.env.BASE_URL || 'http://localhost:3000',
     iat: now,
     exp: now + expiresIn,
     scope: scopes.join(' '),
@@ -197,7 +197,7 @@ function generateAccessToken(userId, scopes, clientId = null) {
  */
 function verifyAccessToken(token) {
   try {
-    const secret = process.env.BETTER_AUTH_SECRET || "your-secret-key-change-in-production-min-32-chars-long";
+    const secret = process.env.BETTER_AUTH_SECRET || 'your-secret-key-change-in-production-min-32-chars-long';
     const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
     
     // Check if token exists in database and is not expired

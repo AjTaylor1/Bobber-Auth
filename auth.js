@@ -1,7 +1,7 @@
-const { betterAuth } = require("better-auth");
-const Database = require("better-sqlite3");
+const { betterAuth } = require('better-auth');
+const Database = require('better-sqlite3');
 
-const db = new Database("./auth.db");
+const db = new Database('./auth.db');
 
 // Initialize database tables
 db.exec(`
@@ -65,8 +65,8 @@ const auth = betterAuth({
     requireNumbers: true,
     requireSpecialCharacters: true,
   },
-  secret: process.env.BETTER_AUTH_SECRET || "your-secret-key-change-in-production-min-32-chars-long",
-  baseURL: process.env.BASE_URL || "http://localhost:3000",
+  secret: process.env.BETTER_AUTH_SECRET || 'your-secret-key-change-in-production-min-32-chars-long',
+  baseURL: process.env.BASE_URL || 'http://localhost:3000',
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
@@ -75,7 +75,7 @@ const auth = betterAuth({
     crossSubDomainCookies: {
       enabled: false,
     },
-    useSecureCookies: process.env.NODE_ENV === "production",
+    useSecureCookies: process.env.NODE_ENV === 'production',
   },
 });
 
