@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bobber-Auth - Secure Authentication</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="lock-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                </svg>
+                <img src="/images/blue-hardhat.png" alt="Blue Hard Hat" class="hard-hat">
+            </div>
+            <h1>Bobber-Auth</h1>
+            <p>Secure Authentication System</p>
+        </div>
+
+        <div class="content">
+            <div id="message" class="message"></div>
+
+            <div id="auth-forms">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('login')">Sign In</button>
+                    <button class="tab" onclick="switchTab('signup')">Sign Up</button>
+                </div>
+
+                <div id="login-form" class="form-section active">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="login-email">Email Address</label>
+                            <input type="email" id="login-email" required placeholder="you@example.com" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password">
+                        </div>
+                        <button type="submit" class="btn" id="login-btn">Sign In</button>
+                    </form>
+                </div>
+
+                <div id="signup-form" class="form-section">
+                    <form onsubmit="handleSignup(event)">
+                        <div class="form-group">
+                            <label for="signup-name">Full Name</label>
+                            <input type="text" id="signup-name" required placeholder="John Doe" autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email Address</label>
+                            <input type="email" id="signup-email" required placeholder="you@example.com" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" required placeholder="Create a password" minlength="12" autocomplete="new-password">
+                            <div class="password-requirements">
+                                <strong>Password must contain:</strong>
+                                <ul>
+                                    <li id="req-length">At least 12 characters</li>
+                                    <li id="req-upper">One uppercase letter</li>
+                                    <li id="req-lower">One lowercase letter</li>
+                                    <li id="req-number">One number</li>
+                                    <li id="req-special">One special character (!@#$%^&*)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm">Confirm Password</label>
+                            <input type="password" id="signup-confirm" required placeholder="Confirm your password" minlength="12" autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn" id="signup-btn">Create Account</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="user-info" class="user-info">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <div class="user-name" id="user-name"></div>
+                <div class="user-email" id="user-email"></div>
+                <div class="user-welcome">Welcome back!</div>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">🔐</div>
+                        <div class="stat-label">Account Status</div>
+                        <div class="stat-value">Active</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✓</div>
+                        <div class="stat-label">Security</div>
+                        <div class="stat-value">Verified</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="handleLogout()">Sign Out</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by <a href="https://better-auth.com" target="_blank">Better Auth</a>
+        </div>
+    </div>
+
+    <!-- Back Door Developer Widget -->
+    <div class="back-door-widget" id="back-door-widget">
+        <div class="door-icon" id="door-icon">
+            🚪
+        </div>
+        <div class="door-popup" id="door-popup">
+            <div class="door-popup-header">
+                <h3>🚪 Back Door</h3>
+                <button class="door-close" id="door-close">×</button>
+            </div>
+            <div class="door-popup-content" id="door-popup-main">
+                <p>Access developer tools and OAuth flow visualization</p>
+                <button class="btn btn-dev" id="show-cool-stuff">Show me the cool stuff</button>
+                <div class="password-input-group" id="password-section" style="display: none; margin-top: 16px;">
+                    <input type="password" id="door-password" placeholder="Enter password" autocomplete="off">
+                    <button class="btn btn-dev" id="submit-password">Enter</button>
+                </div>
+                <div class="password-error" id="password-error"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/motion-background.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

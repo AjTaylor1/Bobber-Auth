@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Gateway Test - Bobber-Auth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .api-container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section h2 {
+            color: white;
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+
+        .scope-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .scope-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .scope-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-light);
+        }
+
+        .scope-item.selected {
+            background: rgba(69, 137, 255, 0.2);
+            border-color: var(--primary-light);
+        }
+
+        .scope-name {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .scope-desc {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+        }
+
+        .token-display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            color: #6fdc8c;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin: 12px 0;
+        }
+
+        .response-display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .btn-small {
+            padding: 10px 16px;
+            font-size: 14px;
+            margin: 4px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .status-success {
+            background: rgba(36, 161, 72, 0.2);
+            color: #6fdc8c;
+        }
+
+        .status-error {
+            background: rgba(218, 30, 40, 0.2);
+            color: #ff8389;
+        }
+
+        .endpoint-test {
+            margin: 16px 0;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+        }
+
+        .endpoint-name {
+            color: var(--primary-light);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .required-scope {
+            color: var(--accent);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="api-container">
+        <div class="header" style="text-align: center; margin-bottom: 32px;">
+            <h1>🚪 API Gateway Test</h1>
+            <p>Test OAuth-like flow with custom scopes</p>
+            <a href="/" style="color: var(--accent); text-decoration: none; font-size: 14px;">← Back to Auth</a>
+        </div>
+
+        <!-- Step 1: Available Scopes -->
+        <div class="section">
+            <h2>Step 1: Select Scopes</h2>
+            <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 16px;">
+                Choose the scopes you want to request access to:
+            </p>
+            <div class="scope-list" id="scope-list">
+                <!-- Scopes will be loaded here -->
+            </div>
+            <button class="btn btn-small" onclick="loadScopes()">🔄 Refresh Scopes</button>
+        </div>
+
+        <!-- Step 2: Request Authorization -->
+        <div class="section">
+            <h2>Step 2: Request Authorization</h2>
+            <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 16px;">
+                Start the OAuth flow by requesting an authorization code:
+            </p>
+            <button class="btn" onclick="requestAuthorization()">🔐 Request Authorization</button>
+            <div id="auth-response" class="response-display" style="display: none; margin-top: 16px;"></div>
+        </div>
+
+        <!-- Step 3: Grant Consent -->
+        <div class="section">
+            <h2>Step 3: Grant Consent</h2>
+            <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 16px;">
+                Grant consent for the selected scopes (requires authentication):
+            </p>
+            <button class="btn" onclick="grantConsent()">✅ Grant Consent</button>
+            <div id="consent-response" class="response-display" style="display: none; margin-top: 16px;"></div>
+        </div>
+
+        <!-- Step 4: Exchange Code for Token -->
+        <div class="section">
+            <h2>Step 4: Get Access Token</h2>
+            <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 16px;">
+                Exchange authorization code for an access token:
+            </p>
+            <button class="btn" onclick="getAccessToken()">🎫 Get Access Token</button>
+            <div id="token-response" class="response-display" style="display: none; margin-top: 16px;"></div>
+            <div id="token-display" class="token-display" style="display: none;">
+                <strong>Access Token:</strong><br>
+                <span id="token-value"></span>
+            </div>
+        </div>
+
+        <!-- Step 5: Test Protected Endpoints -->
+        <div class="section">
+            <h2>Step 5: Test Protected Endpoints</h2>
+            <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 16px;">
+                Test API endpoints with your access token:
+            </p>
+
+            <div class="endpoint-test">
+                <div class="endpoint-name">GET /api/profile</div>
+                <div class="required-scope">Required scope: read:profile</div>
+                <button class="btn btn-small" onclick="testEndpoint('/api/profile', 'GET')">Test</button>
+            </div>
+
+            <div class="endpoint-test">
+                <div class="endpoint-name">GET /api/photos</div>
+                <div class="required-scope">Required scope: read:photos</div>
+                <button class="btn btn-small" onclick="testEndpoint('/api/photos', 'GET')">Test</button>
+            </div>
+
+            <div class="endpoint-test">
+                <div class="endpoint-name">POST /api/photos</div>
+                <div class="required-scope">Required scope: create:photos</div>
+                <button class="btn btn-small" onclick="testEndpoint('/api/photos', 'POST', {title: 'Test Photo', url: '/test.jpg'})">Test</button>
+            </div>
+
+            <div id="endpoint-response" class="response-display" style="display: none; margin-top: 16px;"></div>
+        </div>
+
+        <!-- Current State -->
+        <div class="section">
+            <h2>Current State</h2>
+            <div style="color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+                <p><strong>Selected Scopes:</strong> <span id="selected-scopes-display">None</span></p>
+                <p><strong>Authorization Code:</strong> <span id="auth-code-display">Not generated</span></p>
+                <p><strong>Access Token:</strong> <span id="access-token-display">Not generated</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GATEWAY_URL = 'http://localhost:3001';
+        const AUTH_URL = 'http://localhost:3000';
+        
+        let selectedScopes = [];
+        let authorizationCode = null;
+        let accessToken = null;
+        let sessionToken = null;
+
+        // Get session token from main auth
+        async function getSessionToken() {
+            try {
+                const response = await fetch(`${AUTH_URL}/api/auth/get-session`, {
+                    credentials: 'include'
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.session) {
+                        sessionToken = data.session.token;
+                        return sessionToken;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to get session:', error);
+            }
+            return null;
+        }
+
+        // Load available scopes
+        async function loadScopes() {
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/scopes`);
+                const data = await response.json();
+                
+                const scopeList = document.getElementById('scope-list');
+                scopeList.innerHTML = data.scopes.map(scope => `
+                    <div class="scope-item" onclick="toggleScope('${scope.name}')">
+                        <div class="scope-name">${scope.name}</div>
+                        <div class="scope-desc">${scope.description}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                alert('Failed to load scopes: ' + error.message);
+            }
+        }
+
+        // Toggle scope selection
+        function toggleScope(scopeName) {
+            const index = selectedScopes.indexOf(scopeName);
+            if (index > -1) {
+                selectedScopes.splice(index, 1);
+            } else {
+                selectedScopes.push(scopeName);
+            }
+            
+            // Update UI
+            document.querySelectorAll('.scope-item').forEach(item => {
+                const name = item.querySelector('.scope-name').textContent;
+                if (selectedScopes.includes(name)) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+            
+            updateState();
+        }
+
+        // Request authorization
+        async function requestAuthorization() {
+            if (selectedScopes.length === 0) {
+                alert('Please select at least one scope');
+                return;
+            }
+
+            const params = new URLSearchParams({
+                response_type: 'code',
+                scope: selectedScopes.join(' '),
+                client_id: 'test-client',
+                redirect_uri: 'http://localhost:3000/callback',
+                state: Math.random().toString(36).substring(7)
+            });
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/oauth/authorize?${params}`);
+                const data = await response.json();
+                
+                document.getElementById('auth-response').style.display = 'block';
+                document.getElementById('auth-response').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                alert('Authorization request failed: ' + error.message);
+            }
+        }
+
+        // Grant consent
+        async function grantConsent() {
+            if (selectedScopes.length === 0) {
+                alert('Please select at least one scope');
+                return;
+            }
+
+            const token = await getSessionToken();
+            if (!token) {
+                alert('Please sign in first at http://localhost:3000');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/oauth/consent`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        client_id: 'test-client',
+                        redirect_uri: 'http://localhost:3000/callback',
+                        scopes: selectedScopes,
+                        state: Math.random().toString(36).substring(7)
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authorizationCode = data.code;
+                    document.getElementById('consent-response').style.display = 'block';
+                    document.getElementById('consent-response').textContent = JSON.stringify(data, null, 2);
+                    updateState();
+                } else {
+                    alert('Consent failed: ' + data.message);
+                }
+            } catch (error) {
+                alert('Consent request failed: ' + error.message);
+            }
+        }
+
+        // Get access token
+        async function getAccessToken() {
+            if (!authorizationCode) {
+                alert('Please grant consent first');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/oauth/token`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        grant_type: 'authorization_code',
+                        code: authorizationCode,
+                        redirect_uri: 'http://localhost:3000/callback',
+                        client_id: 'test-client'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    accessToken = data.access_token;
+                    document.getElementById('token-response').style.display = 'block';
+                    document.getElementById('token-response').textContent = JSON.stringify(data, null, 2);
+                    document.getElementById('token-display').style.display = 'block';
+                    document.getElementById('token-value').textContent = accessToken;
+                    updateState();
+                } else {
+                    alert('Token request failed: ' + data.message);
+                }
+            } catch (error) {
+                alert('Token request failed: ' + error.message);
+            }
+        }
+
+        // Test protected endpoint
+        async function testEndpoint(path, method, body = null) {
+            if (!accessToken) {
+                alert('Please get an access token first');
+                return;
+            }
+
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                };
+
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(`${GATEWAY_URL}${path}`, options);
+                const data = await response.json();
+                
+                document.getElementById('endpoint-response').style.display = 'block';
+                document.getElementById('endpoint-response').textContent = 
+                    `${method} ${path}\nStatus: ${response.status}\n\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                alert('Endpoint test failed: ' + error.message);
+            }
+        }
+
+        // Update state display
+        function updateState() {
+            document.getElementById('selected-scopes-display').textContent = 
+                selectedScopes.length > 0 ? selectedScopes.join(', ') : 'None';
+            document.getElementById('auth-code-display').textContent = 
+                authorizationCode || 'Not generated';
+            document.getElementById('access-token-display').textContent = 
+                accessToken ? accessToken.substring(0, 20) + '...' : 'Not generated';
+        }
+
+        // Load scopes on page load
+        loadScopes();
+        getSessionToken();
+    </script>
+</body>
+</html>

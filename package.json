@@ -1,0 +1,47 @@
+{
+  "name": "bobber-auth",
+  "version": "1.0.0",
+  "description": "Production-ready OAuth 2.0 authentication system with PKCE support and API Gateway",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "gateway": "node api-gateway/gateway-server.js",
+    "start:all": "npm start & npm run gateway",
+    "lint": "eslint *.js api-gateway/*.js public/js/*.js",
+    "lint:fix": "eslint *.js api-gateway/*.js public/js/*.js --fix"
+  },
+  "keywords": [
+    "auth",
+    "authentication",
+    "oauth2",
+    "pkce",
+    "better-auth",
+    "jwt",
+    "api-gateway",
+    "scopes"
+  ],
+  "author": "Your Name",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/Bobber-Auth.git"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-auth": "^1.6.15",
+    "better-sqlite3": "^12.10.0",
+    "compression": "^1.8.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.1",
+    "framer-motion": "^12.40.0",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "validator": "^13.15.35"
+  },
+  "devDependencies": {
+    "eslint": "^10.4.1"
+  }
+}

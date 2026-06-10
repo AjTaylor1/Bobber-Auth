@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Dashboard - OAuth Flow Visualization</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/dev.css?v=5">
+</head>
+<body>
+    <div class="dev-container">
+        <!-- Header -->
+        <header class="dev-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <a href="/" class="back-link">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                        </svg>
+                        Back to Auth
+                    </a>
+                    <h1>🚪 Developer Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <button class="btn-clear" id="clear-logs">Clear Logs</button>
+                    <button class="btn-refresh" id="refresh-data">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="dev-content">
+            <!-- Left Column: Authentication -->
+            <div class="dev-left-column">
+                <!-- Auth Forms Panel -->
+                <div class="dev-panel auth-panel">
+                    <div class="panel-header">
+                        <h2><span class="step-number">1</span> 🔐 Authentication Testing</h2>
+                        <span class="panel-badge">Live</span>
+                    </div>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">Sign In</button>
+                    <button class="auth-tab" data-tab="signup">Sign Up</button>
+                </div>
+
+                <!-- Login Form -->
+                <div class="auth-form active" id="dev-login-form">
+                    <form onsubmit="devHandleLogin(event)">
+                        <div class="form-group">
+                            <label for="dev-login-email">Email Address</label>
+                            <input type="email" id="dev-login-email" required placeholder="you@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="dev-login-password">Password</label>
+                            <input type="password" id="dev-login-password" required placeholder="Enter password">
+                        </div>
+                        <button type="submit" class="btn-primary">Sign In</button>
+                    </form>
+                </div>
+
+                <!-- Signup Form -->
+                <div class="auth-form" id="dev-signup-form">
+                    <form onsubmit="devHandleSignup(event)">
+                        <div class="form-group">
+                            <label for="dev-signup-name">Full Name</label>
+                            <input type="text" id="dev-signup-name" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="dev-signup-email">Email Address</label>
+                            <input type="email" id="dev-signup-email" required placeholder="you@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="dev-signup-password">Password</label>
+                            <input type="password" id="dev-signup-password" required placeholder="Create password" minlength="12">
+                        </div>
+                        <div class="form-group">
+                            <label for="dev-signup-confirm">Confirm Password</label>
+                            <input type="password" id="dev-signup-confirm" required placeholder="Confirm password" minlength="12">
+                        </div>
+                        <button type="submit" class="btn-primary">Create Account</button>
+                    </form>
+                </div>
+
+                    <!-- Current Session Info -->
+                    <div class="session-info" id="session-info">
+                        <h3>Current Session</h3>
+                        <div class="session-status" id="session-status">
+                            <span class="status-indicator"></span>
+                            <span class="status-text">Not authenticated</span>
+                        </div>
+                        <div class="session-details" id="session-details"></div>
+                    </div>
+                </div>
+
+                <!-- OAuth Channel Activity Panel -->
+                <div class="dev-panel">
+                    <div class="panel-header">
+                        <h2>📡 OAuth Channel Activity</h2>
+                    </div>
+                    <div class="channel-tabs">
+                        <button class="channel-tab active" data-channel="front">
+                            <span class="channel-icon">🌐</span>
+                            Front-Channel
+                            <span class="channel-count" id="front-channel-count">0</span>
+                        </button>
+                        <button class="channel-tab" data-channel="back">
+                            <span class="channel-icon">🔒</span>
+                            Back-Channel
+                            <span class="channel-count" id="back-channel-count">0</span>
+                        </button>
+                    </div>
+                    <div class="channel-activity" id="channel-activity">
+                        <div class="activity-empty">No OAuth activity yet</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Middle Column: API Gateway & Playground -->
+            <div class="dev-middle-column">
+                <!-- API Gateway Panel -->
+                <div class="dev-panel gateway-panel">
+                    <div class="panel-header">
+                        <h2><span class="step-number">2</span> 🚀 API Gateway</h2>
+                        <span class="panel-badge">Port 3001</span>
+                    </div>
+                    
+                    <!-- JWT Token Display -->
+                    <div class="gateway-section">
+                        <h3>🔑 JWT Token</h3>
+                        <div class="token-display" id="jwt-token-display">
+                            <div class="token-empty">No active JWT token</div>
+                        </div>
+                        <button class="btn-secondary" id="generate-jwt" style="margin-top: 8px;">Generate JWT Token</button>
+                    </div>
+
+                    <!-- OAuth Authorization -->
+                    <div class="gateway-section">
+                        <h3>🔐 OAuth Authorization</h3>
+                        <div class="oauth-controls">
+                            <button class="btn-secondary" id="start-oauth-flow">Start OAuth Flow</button>
+                            <button class="btn-secondary" id="view-scopes">View Available Scopes</button>
+                        </div>
+                        <div class="oauth-status" id="oauth-status"></div>
+                    </div>
+
+                    <!-- API Playground -->
+                    <div class="gateway-section">
+                        <h3>🎮 API Playground</h3>
+                        <p class="section-description">Test your JWT token with real API calls to see what data each scope gives you access to</p>
+                        
+                        <div class="playground-tabs">
+                            <button class="playground-tab active" data-category="profile">👤 Profile</button>
+                            <button class="playground-tab" data-category="photos">📸 Photos</button>
+                            <button class="playground-tab" data-category="documents">📄 Documents</button>
+                            <button class="playground-tab" data-category="admin">⚙️ Admin</button>
+                        </div>
+
+                        <!-- Profile Playground -->
+                        <div class="playground-content active" id="playground-profile">
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method get">GET</span>
+                                    <code>/api/profile</code>
+                                    <span class="scope-badge">read:profile</span>
+                                </div>
+                                <p>Retrieve your user profile information</p>
+                                <button class="btn-test" data-endpoint="/profile" data-method="GET" data-scope="read:profile">
+                                    <span class="btn-icon">▶</span> Test API Call
+                                </button>
+                                <div class="api-response" id="response-profile-get"></div>
+                            </div>
+
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method put">PUT</span>
+                                    <code>/api/profile</code>
+                                    <span class="scope-badge">write:profile</span>
+                                </div>
+                                <p>Update your profile name</p>
+                                <input type="text" class="api-input" id="profile-name-input" placeholder="Enter new name">
+                                <button class="btn-test" data-endpoint="/profile" data-method="PUT" data-scope="write:profile" data-body-field="profile-name-input">
+                                    <span class="btn-icon">▶</span> Update Profile
+                                </button>
+                                <div class="api-response" id="response-profile-put"></div>
+                            </div>
+                        </div>
+
+                        <!-- Photos Playground -->
+                        <div class="playground-content" id="playground-photos">
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method get">GET</span>
+                                    <code>/api/photos</code>
+                                    <span class="scope-badge">read:photos</span>
+                                </div>
+                                <p>List all your photos</p>
+                                <button class="btn-test" data-endpoint="/photos" data-method="GET" data-scope="read:photos">
+                                    <span class="btn-icon">▶</span> Get Photos
+                                </button>
+                                <div class="api-response" id="response-photos-get"></div>
+                            </div>
+
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method post">POST</span>
+                                    <code>/api/photos</code>
+                                    <span class="scope-badge">create:photos</span>
+                                </div>
+                                <p>Upload a new photo</p>
+                                <input type="text" class="api-input" id="photo-title-input" placeholder="Photo title">
+                                <input type="text" class="api-input" id="photo-url-input" placeholder="Photo URL">
+                                <button class="btn-test" data-endpoint="/photos" data-method="POST" data-scope="create:photos" data-body-fields="photo-title-input,photo-url-input">
+                                    <span class="btn-icon">▶</span> Create Photo
+                                </button>
+                                <div class="api-response" id="response-photos-post"></div>
+                            </div>
+
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method delete">DELETE</span>
+                                    <code>/api/photos/:id</code>
+                                    <span class="scope-badge">delete:photos</span>
+                                </div>
+                                <p>Delete a photo by ID</p>
+                                <input type="text" class="api-input" id="photo-id-input" placeholder="Photo ID">
+                                <button class="btn-test" data-endpoint="/photos" data-method="DELETE" data-scope="delete:photos" data-param-field="photo-id-input">
+                                    <span class="btn-icon">▶</span> Delete Photo
+                                </button>
+                                <div class="api-response" id="response-photos-delete"></div>
+                            </div>
+                        </div>
+
+                        <!-- Documents Playground -->
+                        <div class="playground-content" id="playground-documents">
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method get">GET</span>
+                                    <code>/api/documents</code>
+                                    <span class="scope-badge">read:documents</span>
+                                </div>
+                                <p>List all your documents</p>
+                                <button class="btn-test" data-endpoint="/documents" data-method="GET" data-scope="read:documents">
+                                    <span class="btn-icon">▶</span> Get Documents
+                                </button>
+                                <div class="api-response" id="response-documents-get"></div>
+                            </div>
+
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method post">POST</span>
+                                    <code>/api/documents</code>
+                                    <span class="scope-badge">create:documents</span>
+                                </div>
+                                <p>Create a new document</p>
+                                <input type="text" class="api-input" id="doc-title-input" placeholder="Document title">
+                                <textarea class="api-input" id="doc-content-input" placeholder="Document content" rows="3"></textarea>
+                                <button class="btn-test" data-endpoint="/documents" data-method="POST" data-scope="create:documents" data-body-fields="doc-title-input,doc-content-input">
+                                    <span class="btn-icon">▶</span> Create Document
+                                </button>
+                                <div class="api-response" id="response-documents-post"></div>
+                            </div>
+                        </div>
+
+                        <!-- Admin Playground -->
+                        <div class="playground-content" id="playground-admin">
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method get">GET</span>
+                                    <code>/api/admin/users</code>
+                                    <span class="scope-badge admin">admin:users</span>
+                                </div>
+                                <p>List all users (admin only)</p>
+                                <button class="btn-test" data-endpoint="/admin/users" data-method="GET" data-scope="admin:users">
+                                    <span class="btn-icon">▶</span> Get Users
+                                </button>
+                                <div class="api-response" id="response-admin-users"></div>
+                            </div>
+
+                            <div class="api-test-card">
+                                <div class="api-test-header">
+                                    <span class="http-method get">GET</span>
+                                    <code>/api/admin/system</code>
+                                    <span class="scope-badge admin">admin:system</span>
+                                </div>
+                                <p>View system statistics (admin only)</p>
+                                <button class="btn-test" data-endpoint="/admin/system" data-method="GET" data-scope="admin:system">
+                                    <span class="btn-icon">▶</span> Get System Stats
+                                </button>
+                                <div class="api-response" id="response-admin-system"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Tokens -->
+                    <div class="gateway-section">
+                        <h3>🎫 Active Tokens</h3>
+                        <div class="tokens-list" id="tokens-list">
+                            <div class="tokens-empty">No active tokens</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Timeline & Stats -->
+            <div class="dev-right-column">
+                <!-- OAuth Flow Timeline -->
+                <div class="dev-panel flow-panel">
+                    <div class="panel-header">
+                        <h2><span class="step-number">3</span> 📊 OAuth Flow Timeline</h2>
+                        <div class="flow-controls">
+                            <button class="btn-toggle" id="toggle-live">
+                                <span class="indicator live"></span>
+                                Live Mode
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Flow Timeline -->
+                    <div class="flow-timeline" id="flow-timeline">
+                        <div class="timeline-empty">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            <p>No authentication events yet</p>
+                            <span>Try signing in or creating an account to see the OAuth flow</span>
+                        </div>
+                    </div>
+
+                    <!-- Request/Response Details -->
+                    <div class="flow-details" id="flow-details">
+                        <div class="details-tabs">
+                            <button class="details-tab active" data-detail="request">Request</button>
+                            <button class="details-tab" data-detail="response">Response</button>
+                            <button class="details-tab" data-detail="headers">Headers</button>
+                            <button class="details-tab" data-detail="cookies">Cookies</button>
+                        </div>
+                        <div class="details-content">
+                            <div class="detail-panel active" id="detail-request">
+                                <pre><code>Select an event to view details</code></pre>
+                            </div>
+                            <div class="detail-panel" id="detail-response">
+                                <pre><code>Select an event to view details</code></pre>
+                            </div>
+                            <div class="detail-panel" id="detail-headers">
+                                <pre><code>Select an event to view details</code></pre>
+                            </div>
+                            <div class="detail-panel" id="detail-cookies">
+                                <pre><code>Select an event to view details</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Panel -->
+                <div class="dev-panel stats-panel">
+                    <div class="panel-header">
+                        <h2><span class="step-number">4</span> 📈 Statistics</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-requests">0</div>
+                            <div class="stat-label">Total Requests</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-success">0</div>
+                            <div class="stat-label">Successful</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-errors">0</div>
+                            <div class="stat-label">Errors</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-avg-time">0ms</div>
+                            <div class="stat-label">Avg Response</div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+
+        <!-- Bottom Panel: Event Log -->
+        <div class="dev-panel log-panel">
+            <div class="panel-header">
+                <h2>📝 Event Log</h2>
+                <div class="log-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="request">Requests</button>
+                    <button class="filter-btn" data-filter="response">Responses</button>
+                    <button class="filter-btn" data-filter="error">Errors</button>
+                </div>
+            </div>
+            <div class="log-content" id="log-content">
+                <div class="log-empty">
+                    <p>Event log is empty</p>
+                    <span>Authentication events will appear here</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/pkce.js"></script>
+    <script src="/js/oauth-consent.js"></script>
+    <script src="/js/dev.js"></script>
+</body>
+</html>
